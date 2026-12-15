@@ -16,7 +16,9 @@
     grid: '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
     eye: '<path d="M3 12c3 4 15 4 18 0M6 15l-2 3M12 16.5V20M18 15l2 3"/>',
     shuffle: '<path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.5 0 2.7-1.5 3.8-3.2M13.2 10.2C14.3 8.5 15.5 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
-    bolt: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>'
+    bolt: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+    phone: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+    cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>'
   };
   document.querySelectorAll('.icon[data-icon]').forEach(function (el) {
     el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (icons[el.dataset.icon] || '') + '</svg>';
