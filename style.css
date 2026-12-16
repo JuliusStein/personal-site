@@ -144,3 +144,25 @@ a.blue { color: rgba(0, 43, 255, 0.75); }
   .media-grid { grid-template-columns: repeat(2, 1fr); }
   .copyright { order: 99; margin-top: 0; padding: 0 0 1.5rem; }
 }
+
+/* Hidden admin modal (opened by clicking the name; intentionally no hover/cursor affordance) */
+.admin-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(255, 255, 255, 0.85);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.admin-overlay[hidden] { display: none; }
+.admin-box {
+  background: #fff; border: 1px solid rgba(0, 0, 0, 0.6);
+  padding: 1.6rem; width: 100%; max-width: 26rem;
+}
+.admin-box input {
+  font: inherit; color: inherit; width: 100%;
+  border: 1px solid var(--rule); border-radius: 0; background: #fff;
+  padding: .6rem .7rem; outline: none;
+}
+.admin-box input:focus { border-color: rgba(0, 0, 0, 0.6); }
+.admin-box .admin-msg { margin: .8rem 0 0; min-height: 1.2em; }
+.admin-box .admin-links p { margin: 0 0 .8em; }
+.admin-box .admin-links p:last-child { margin: 0; }

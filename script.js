@@ -61,4 +61,47 @@
       x0 = null;
     });
   });
+
+  // Hidden admin modal: click the name, enter the password, decrypt links shipped as ciphertext.
+  (function () {
+    var overlay, input, msg, box;
+    function b64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var k = 0; k < b.length; k++) a[k] = b.charCodeAt(k); return a; }
+    function build() {
+      overlay = document.createElement('div');
+      overlay.className = 'admin-overlay';
+      overlay.hidden = true;
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.innerHTML = '<form class="admin-box" autocomplete="off"><input type="password" name="pw" placeholder="Password" aria-label="Password" autocomplete="off"><p class="admin-msg" aria-live="polite"></p></form>';
+      document.body.appendChild(overlay);
+      box = overlay.firstChild; input = box.querySelector('input'); msg = box.querySelector('.admin-msg');
+      overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) close(); });
+      box.addEventListener('submit', function (e) { e.preventDefault(); unlock(input.value); });
+    }
+    function close() { overlay.hidden = true; box.innerHTML = '<input type="password" name="pw" placeholder="Password" aria-label="Password" autocomplete="off"><p class="admin-msg" aria-live="polite"></p>'; input = box.querySelector('input'); msg = box.querySelector('.admin-msg'); }
+    function open() { if (!overlay) build(); overlay.hidden = false; input.value = ''; msg.textContent = ''; input.focus(); }
+    function unlock(pw) {
+      msg.textContent = '';
+      if (!pw || !window.crypto || !crypto.subtle) { msg.textContent = 'Incorrect password.'; return; }
+      fetch('admin.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+        var enc = new TextEncoder();
+        return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (km) {
+          return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(d.s), iterations: d.i, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        }).then(function (key) {
+          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(d.n) }, key, b64(d.c));
+        });
+      }).then(function (buf) {
+        var links = JSON.parse(new TextDecoder().decode(buf));
+        box.innerHTML = '<div class="admin-links"></div>';
+        var wrap = box.firstChild;
+        links.forEach(function (l) {
+          var p = document.createElement('p'), a = document.createElement('a');
+          a.textContent = l.label; a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          p.appendChild(a); wrap.appendChild(p);
+        });
+      }).catch(function () { msg.textContent = 'Incorrect password.'; input.select(); });
+    }
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.panel .name')) open(); });
+  })();
 })();
